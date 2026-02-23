@@ -9,7 +9,6 @@ import {
 } from "@/lib/db";
 import { pubsub } from "@/lib/pubsub";
 
-// POST /api/topics/[topicId]/subscribe – Subscribe to a topic
 export async function POST(
     request: NextRequest,
     { params }: { params: Promise<{ topicId: string }> }
@@ -33,7 +32,6 @@ export async function POST(
         subscribeTopic(userId, topicId);
         const user = getUser(userId);
 
-        // Notify all existing subscribers that a new user joined
         const subscribers = getTopicSubscribers(topicId);
         const subscriberIds = subscribers.map((s) => s.id);
         pubsub.notifyTopicSubscribers(
@@ -59,7 +57,6 @@ export async function POST(
     }
 }
 
-// DELETE /api/topics/[topicId]/subscribe – Unsubscribe from a topic
 export async function DELETE(
     request: NextRequest,
     { params }: { params: Promise<{ topicId: string }> }
@@ -74,7 +71,6 @@ export async function DELETE(
         unsubscribeTopic(userId, topicId);
         const user = getUser(userId);
 
-        // Notify remaining subscribers
         const subscribers = getTopicSubscribers(topicId);
         const subscriberIds = subscribers.map((s) => s.id);
         pubsub.notifyTopicSubscribers(subscriberIds, {

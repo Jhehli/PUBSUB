@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { createUser, getUserByUsername } from "@/lib/db";
 import { v4 as uuidv4 } from "uuid";
 
-// POST /api/users – Register / login a user
 export async function POST(request: NextRequest) {
     try {
         const { username } = await request.json();
@@ -16,13 +15,11 @@ export async function POST(request: NextRequest) {
 
         const trimmed = username.trim();
 
-        // Check if user already exists
         const existing = getUserByUsername(trimmed);
         if (existing) {
             return NextResponse.json({ user: existing });
         }
 
-        // Generate a random avatar color
         const colors = [
             "#6366f1", "#8b5cf6", "#a855f7", "#d946ef", "#ec4899",
             "#f43f5e", "#ef4444", "#f97316", "#f59e0b", "#eab308",

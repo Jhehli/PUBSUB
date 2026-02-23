@@ -9,7 +9,6 @@ import {
 import { pubsub } from "@/lib/pubsub";
 import { v4 as uuidv4 } from "uuid";
 
-// POST /api/topics/[topicId]/messages – Post a message to a topic
 export async function POST(
     request: NextRequest,
     { params }: { params: Promise<{ topicId: string }> }
@@ -21,7 +20,6 @@ export async function POST(
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
-        // Only subscribers can write
         if (!isSubscribed(userId, topicId)) {
             return NextResponse.json(
                 { error: "You must be subscribed to send messages" },
@@ -42,7 +40,6 @@ export async function POST(
         const message = getMessage(messageId);
         const topic = getTopic(topicId);
 
-        // Notify all subscribers about the new message
         const subscribers = getTopicSubscribers(topicId);
         const subscriberIds = subscribers.map((s) => s.id);
         pubsub.notifyTopicSubscribers(
@@ -55,7 +52,7 @@ export async function POST(
                     topicTitle: (topic as Record<string, unknown>)?.title || "Unknown",
                 },
             },
-            userId // exclude the sender from notification
+            userId
         );
 
         return NextResponse.json({ message }, { status: 201 });

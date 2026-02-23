@@ -54,8 +54,6 @@ function initializeDb(db: Database.Database) {
   `);
 }
 
-// ─── User Operations ───
-
 export function createUser(id: string, username: string, avatarColor: string) {
   const stmt = getDb().prepare(
     "INSERT OR IGNORE INTO users (id, username, avatar_color) VALUES (?, ?, ?)"
@@ -78,8 +76,6 @@ export function getUserByUsername(username: string) {
     | undefined;
 }
 
-// ─── Topic Operations ───
-
 export function createTopic(
   id: string,
   title: string,
@@ -90,7 +86,6 @@ export function createTopic(
     "INSERT INTO topics (id, title, description, created_by) VALUES (?, ?, ?, ?)"
   );
   stmt.run(id, title, description, createdBy);
-  // Auto-subscribe the creator
   subscribeTopic(createdBy, id);
   return getTopic(id);
 }
@@ -136,8 +131,6 @@ export function getSubscribedTopics(userId: string) {
     .all(userId) as Record<string, unknown>[];
 }
 
-// ─── Subscription Operations ───
-
 export function subscribeTopic(userId: string, topicId: string) {
   const stmt = getDb().prepare(
     "INSERT OR IGNORE INTO subscriptions (user_id, topic_id) VALUES (?, ?)"
@@ -171,14 +164,12 @@ export function getTopicSubscribers(topicId: string) {
      ORDER BY s.subscribed_at ASC`
     )
     .all(topicId) as {
-    id: string;
-    username: string;
-    avatar_color: string;
-    subscribed_at: string;
-  }[];
+      id: string;
+      username: string;
+      avatar_color: string;
+      subscribed_at: string;
+    }[];
 }
-
-// ─── Message Operations ───
 
 export function createMessage(
   id: string,

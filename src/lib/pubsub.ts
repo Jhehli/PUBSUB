@@ -1,8 +1,3 @@
-/**
- * In-memory Pub/Sub system for real-time notifications.
- * Uses Server-Sent Events (SSE) to push updates to connected clients.
- */
-
 type Listener = (data: PubSubEvent) => void;
 
 export interface PubSubEvent {
@@ -16,21 +11,15 @@ export interface PubSubEvent {
 }
 
 class PubSubManager {
-    // Map of topicId -> Set of listeners
     private topicListeners: Map<string, Set<Listener>> = new Map();
-    // Map of userId -> Set of listeners (for global user notifications)
     private userListeners: Map<string, Set<Listener>> = new Map();
 
-    /**
-     * Subscribe a listener to a specific topic
-     */
     subscribeToTopic(topicId: string, listener: Listener): () => void {
         if (!this.topicListeners.has(topicId)) {
             this.topicListeners.set(topicId, new Set());
         }
         this.topicListeners.get(topicId)!.add(listener);
 
-        // Return unsubscribe function
         return () => {
             const listeners = this.topicListeners.get(topicId);
             if (listeners) {
@@ -42,9 +31,6 @@ class PubSubManager {
         };
     }
 
-    /**
-     * Subscribe a listener for a specific user (global notifications)
-     */
     subscribeToUser(userId: string, listener: Listener): () => void {
         if (!this.userListeners.has(userId)) {
             this.userListeners.set(userId, new Set());
@@ -62,9 +48,6 @@ class PubSubManager {
         };
     }
 
-    /**
-     * Publish an event to all listeners of a topic
-     */
     publishToTopic(topicId: string, event: PubSubEvent) {
         const listeners = this.topicListeners.get(topicId);
         if (listeners) {
@@ -78,9 +61,6 @@ class PubSubManager {
         }
     }
 
-    /**
-     * Publish an event to a specific user
-     */
     publishToUser(userId: string, event: PubSubEvent) {
         const listeners = this.userListeners.get(userId);
         if (listeners) {
@@ -94,9 +74,6 @@ class PubSubManager {
         }
     }
 
-    /**
-     * Notify all subscribers of a topic about a new event
-     */
     notifyTopicSubscribers(
         subscriberIds: string[],
         event: PubSubEvent,
@@ -107,12 +84,9 @@ class PubSubManager {
                 this.publishToUser(userId, event);
             }
         });
-        // Also publish to the topic channel itself
-        this.publishToTopic(event.topicId, event);
     }
 }
 
-// Singleton — survives hot reloads in dev
 const globalForPubSub = globalThis as unknown as {
     pubsub: PubSubManager | undefined;
 };

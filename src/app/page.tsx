@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 
-// ─── Types ───
 interface User {
   id: string;
   username: string;
@@ -48,7 +47,6 @@ interface Notification {
   icon: string;
 }
 
-// ─── API Helpers ───
 const api = {
   async login(username: string): Promise<User> {
     const res = await fetch("/api/users", {
@@ -130,16 +128,11 @@ const api = {
     const data = await res.json();
     return data.message;
   },
-};
-
-// ─── Component ───
-export default function ForumPage() {
-  // Auth state
+}; export default function ForumPage() {
   const [user, setUser] = useState<User | null>(null);
   const [usernameInput, setUsernameInput] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
 
-  // Forum state
   const [topics, setTopics] = useState<Topic[]>([]);
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
   const [topicData, setTopicData] = useState<{
@@ -151,19 +144,15 @@ export default function ForumPage() {
   const [messageInput, setMessageInput] = useState("");
   const [sidebarTab, setSidebarTab] = useState<"subscribed" | "all">("subscribed");
 
-  // Modal state
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [newTopicTitle, setNewTopicTitle] = useState("");
   const [newTopicDescription, setNewTopicDescription] = useState("");
 
-  // Notifications
   const [notifications, setNotifications] = useState<Notification[]>([]);
 
-  // Refs
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const eventSourceRef = useRef<EventSource | null>(null);
 
-  // ─── SSE Connection ───
   const connectSSE = useCallback((userId: string) => {
     if (eventSourceRef.current) {
       eventSourceRef.current.close();
@@ -177,7 +166,6 @@ export default function ForumPage() {
         const data = JSON.parse(event.data);
         if (data.type === "connected") return;
 
-        // Show notification
         const notif = createNotification(data);
         if (notif) {
           setNotifications((prev) => [...prev, notif]);
@@ -186,12 +174,11 @@ export default function ForumPage() {
           }, 4000);
         }
 
-        // If we're viewing the topic that got updated, refresh it
         if (data.type === "new_message") {
           setTopicData((prev) => {
             if (prev && prev.topic.id === data.topicId) {
               const newMessage = data.payload.message as Message;
-              // Check if message is already present
+
               if (prev.messages.some((m) => m.id === newMessage.id)) return prev;
               return {
                 ...prev,
@@ -203,24 +190,24 @@ export default function ForumPage() {
         }
 
         if (data.type === "user_subscribed" || data.type === "user_unsubscribed") {
-          // Refresh topic data if viewing this topic
+
           setTopicData((prev) => {
             if (prev && prev.topic.id === data.topicId) {
-              // We'll refetch to get updated subscribers list
+
               return prev;
             }
             return prev;
           });
-          // Refresh topics list
+
           refreshTopics(userId);
         }
       } catch {
-        // Ignore parse errors
+
       }
     };
 
     es.onerror = () => {
-      // Reconnect after a delay
+
       setTimeout(() => {
         if (eventSourceRef.current === es) {
           connectSSE(userId);
@@ -270,7 +257,6 @@ export default function ForumPage() {
     }
   }
 
-  // ─── Data Fetching ───
   const refreshTopics = useCallback(
     async (userId: string) => {
       const t = await api.getTopics(userId);
@@ -300,7 +286,7 @@ export default function ForumPage() {
   useEffect(() => {
     if (selectedTopicId && user) {
       refreshTopicData(selectedTopicId, user.id);
-      // Polling for subscriber changes
+
       const interval = setInterval(() => {
         refreshTopicData(selectedTopicId, user.id);
       }, 5000);
@@ -314,7 +300,6 @@ export default function ForumPage() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [topicData?.messages]);
 
-  // ─── Handlers ───
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     if (!usernameInput.trim()) return;
@@ -345,7 +330,7 @@ export default function ForumPage() {
     if (selectedTopicId === topicId) {
       refreshTopicData(topicId, user.id);
     }
-    // Reconnect SSE to get notifications for the new topic
+
     connectSSE(user.id);
   }
 
@@ -365,7 +350,7 @@ export default function ForumPage() {
     const content = messageInput.trim();
     setMessageInput("");
     const newMsg = await api.sendMessage(selectedTopicId, content, user.id);
-    // Append the message locally
+
     setTopicData((prev) => {
       if (!prev) return prev;
       if (prev.messages.some((m) => m.id === newMsg.id)) return prev;
@@ -373,7 +358,6 @@ export default function ForumPage() {
     });
   }
 
-  // ─── Render: Login ───
   if (!user) {
     return (
       <div className="login-screen">
@@ -414,10 +398,9 @@ export default function ForumPage() {
   const subscribedTopics = topics.filter((t) => t.is_subscribed);
   const allTopics = topics;
 
-  // ─── Render: Forum ───
   return (
     <div className="app-container">
-      {/* Notifications */}
+
       <div className="notification-container">
         {notifications.map((n) => (
           <div key={n.id} className="notification-toast">
@@ -430,7 +413,7 @@ export default function ForumPage() {
         ))}
       </div>
 
-      {/* Sidebar */}
+
       <div className="sidebar">
         <div className="sidebar-header">
           <h1>💬 PubSub Forum</h1>
@@ -438,7 +421,7 @@ export default function ForumPage() {
         </div>
 
         <div className="sidebar-content">
-          {/* Tab Navigation */}
+
           <div className="tabs">
             <button
               className={`tab ${sidebarTab === "subscribed" ? "active" : ""}`}
@@ -540,7 +523,7 @@ export default function ForumPage() {
           )}
         </div>
 
-        {/* User Info */}
+
         <div className="user-info">
           <div
             className="user-avatar"
@@ -565,10 +548,10 @@ export default function ForumPage() {
         </div>
       </div>
 
-      {/* Main Content */}
+
       <div className="main-content">
         {!selectedTopicId ? (
-          /* Browse / Empty State */
+
           sidebarTab === "all" ? (
             <div className="browse-topics">
               <h2>Browse All Topics</h2>
@@ -650,9 +633,9 @@ export default function ForumPage() {
             </div>
           )
         ) : topicData ? (
-          /* Topic View */
+
           topicData.access_denied ? (
-            /* Access Denied */
+
             <div className="access-denied">
               <div className="lock-icon">🔒</div>
               <h3>{topicData.topic.title}</h3>
@@ -687,7 +670,7 @@ export default function ForumPage() {
               </div>
             </div>
           ) : (
-            /* Subscribed View */
+
             <>
               <div className="topic-header">
                 <div className="topic-header-info">
@@ -709,7 +692,7 @@ export default function ForumPage() {
               </div>
 
               <div style={{ display: "flex", flex: 1, overflow: "hidden" }}>
-                {/* Messages Area */}
+
                 <div
                   style={{
                     flex: 1,
@@ -756,7 +739,7 @@ export default function ForumPage() {
                     <div ref={messagesEndRef} />
                   </div>
 
-                  {/* Message Input */}
+
                   <div className="message-input-container">
                     <form
                       onSubmit={handleSendMessage}
@@ -780,7 +763,7 @@ export default function ForumPage() {
                   </div>
                 </div>
 
-                {/* Subscribers Panel */}
+
                 <div className="subscribers-panel">
                   <div className="subscribers-header">
                     <h3>
@@ -818,7 +801,7 @@ export default function ForumPage() {
             </>
           )
         ) : (
-          /* Loading */
+
           <div className="empty-state">
             <div className="empty-icon" style={{ animation: "pulse 1.5s infinite" }}>
               ⏳
@@ -828,7 +811,7 @@ export default function ForumPage() {
         )}
       </div>
 
-      {/* Create Topic Modal */}
+
       {showCreateModal && (
         <div
           className="modal-overlay"

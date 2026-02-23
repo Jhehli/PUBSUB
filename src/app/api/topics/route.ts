@@ -6,13 +6,11 @@ import {
 } from "@/lib/db";
 import { v4 as uuidv4 } from "uuid";
 
-// GET /api/topics – Get all topics
 export async function GET(request: NextRequest) {
     try {
         const userId = request.headers.get("x-user-id");
         const topics = getAllTopics();
 
-        // Augment each topic with subscription status for the current user
         const augmented = topics.map((topic) => ({
             ...topic,
             is_subscribed: userId ? isSubscribed(userId, topic.id as string) : false,
@@ -28,7 +26,6 @@ export async function GET(request: NextRequest) {
     }
 }
 
-// POST /api/topics – Create a new topic
 export async function POST(request: NextRequest) {
     try {
         const userId = request.headers.get("x-user-id");

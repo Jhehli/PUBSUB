@@ -6,7 +6,6 @@ import {
     getTopicSubscribers,
 } from "@/lib/db";
 
-// GET /api/topics/[topicId] – Get topic details, messages, and subscribers
 export async function GET(
     request: NextRequest,
     { params }: { params: Promise<{ topicId: string }> }
@@ -22,7 +21,6 @@ export async function GET(
 
         const subscribed = userId ? isSubscribed(userId, topicId) : false;
 
-        // Everyone can see the topic info, but only subscribers can see content
         if (!subscribed) {
             return NextResponse.json({
                 topic: {
