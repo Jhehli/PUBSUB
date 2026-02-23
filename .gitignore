@@ -36,6 +36,11 @@ yarn-error.log*
 # vercel
 .vercel
 
+# database
+forum.db
+forum.db-wal
+forum.db-shm
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
